@@ -29,6 +29,7 @@ adopter's repos. So each release lists its policy changes:
 - A Known traps line in policy.md says how to check an action's inputs when its release notes are empty.
 - A Known traps line in policy.md says how to keep `--allowedTools` strict in `anthropics/claude-code-action` v1.0.273 and later.
 - A Known traps line in policy.md says how to claim a repo when `commit.py` has no commits to publish.
+- A Known traps line in policy.md says how to claim a repo when its `sadr/` branch belongs to a merged PR and only needs a fast-forward.
 
 ## v2.0.0 (2026-10-23)
 
