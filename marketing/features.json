@@ -1,0 +1,259 @@
+{
+  "schema": "cygnus-project/1",
+  "project": {
+    "slug": "sadr",
+    "name": "Sadr",
+    "owner": "cygnus",
+    "kind": "Developer tool",
+    "tagline": "A dark factory for software",
+    "free": true,
+    "intro": "Label an issue `sadr` and it gets built overnight. In the same run Sadr keeps dependencies and CI current, hardens your supply chain and fixes what the scanners find. Every change arrives as a pull request, and nothing merges until you say so.",
+    "status": "stable",
+    "repo_url": "https://github.com/Cygnus-Strategy/sadr",
+    "license": "Open source, BSD 3-Clause",
+    "license_url": "https://opensource.org/license/bsd-3-clause",
+    "cost": "Sadr is free. You pay for what it runs on: a Claude subscription or API usage, and GitHub Actions minutes if you run it there.",
+    "requirements": [
+      "Repositories on GitHub",
+      "Claude Code, or a Claude credential for GitHub Actions",
+      "A GitHub App of your own for full runs. Sadr's setup page creates it"
+    ]
+  },
+  "updated": "2026-12-07",
+  "facts": [
+    {
+      "icon": "scale",
+      "text": "Open source"
+    },
+    {
+      "icon": "moon",
+      "text": "Runs on your schedule"
+    },
+    {
+      "icon": "git-pull-request",
+      "text": "Everything is a pull request"
+    }
+  ],
+  "sections": [
+    {
+      "id": "build",
+      "title": "Build and upkeep"
+    },
+    {
+      "id": "safe",
+      "title": "Safety"
+    },
+    {
+      "id": "control",
+      "title": "You stay in charge"
+    }
+  ],
+  "features": [
+    {
+      "id": "issues",
+      "title": "Issues become pull requests",
+      "line": "A maintainer labels an issue `sadr`. The next run builds it, tests it and opens a pull request of its own.",
+      "icon": "tag",
+      "section": "build",
+      "size": "headline",
+      "status": "shipped",
+      "exhibit": "label"
+    },
+    {
+      "id": "pr",
+      "title": "A record you can read",
+      "line": "Upkeep arrives as one pull request per repo, saying what changed, what it fixed, what it held back and why.",
+      "icon": "git-pull-request",
+      "section": "build",
+      "size": "headline",
+      "status": "shipped",
+      "exhibit": "pr"
+    },
+    {
+      "id": "agents-md",
+      "title": "Settings are sentences",
+      "line": "Tell Sadr how your repo works in plain language, in the `## Sadr` section of AGENTS.md. There's no config file to learn.",
+      "icon": "file-text",
+      "section": "control",
+      "size": "headline",
+      "status": "shipped",
+      "exhibit": "agents"
+    },
+    {
+      "id": "deps",
+      "title": "Dependencies, majors included",
+      "line": "Updates packages, runtimes, toolchains and CI, along with the code changes each one needs.",
+      "icon": "package-check",
+      "section": "build",
+      "size": "feature",
+      "status": "shipped"
+    },
+    {
+      "id": "scanners",
+      "title": "Fixes what scanners find",
+      "line": "A real security finding is fixed in the pull request. A false positive is explained and written down.",
+      "icon": "shield-check",
+      "section": "safe",
+      "size": "feature",
+      "status": "shipped"
+    },
+    {
+      "id": "cooldown",
+      "title": "A week-long cooldown",
+      "line": "New releases wait seven days before they're used, so a poisoned package has time to be caught.",
+      "icon": "timer",
+      "section": "safe",
+      "size": "feature",
+      "status": "shipped"
+    },
+    {
+      "id": "pins",
+      "title": "Pinned actions and images",
+      "line": "GitHub Actions are pinned to commits and images to digests, then kept current.",
+      "icon": "pin",
+      "section": "safe",
+      "size": "feature",
+      "status": "shipped"
+    },
+    {
+      "id": "merge",
+      "title": "Merging is your call",
+      "line": "Leave auto-merge off, allow minor updates, or let everything through your required checks.",
+      "icon": "git-merge",
+      "section": "control",
+      "size": "feature",
+      "status": "shipped"
+    },
+    {
+      "id": "limits-spend",
+      "title": "Time and spend limits",
+      "line": "Runs stay inside limits you set, for each repo and for the whole run.",
+      "icon": "gauge",
+      "section": "control",
+      "size": "feature",
+      "status": "shipped"
+    },
+    {
+      "id": "own-app",
+      "title": "Your own GitHub App",
+      "line": "Sadr acts as an App you create and own. The private key stays in your secrets.",
+      "icon": "key-round",
+      "section": "safe",
+      "size": "feature",
+      "status": "shipped"
+    },
+    {
+      "id": "learns",
+      "title": "Writes down what it learns",
+      "line": "Build steps and quirks go into AGENTS.md in their own pull request, for the next run and for your other agents.",
+      "icon": "notebook-pen",
+      "section": "control",
+      "size": "feature",
+      "status": "shipped"
+    },
+    {
+      "id": "quiet",
+      "title": "Silent when there's nothing to do",
+      "line": "A repo that meets the standard gets no pull request and no comment.",
+      "icon": "bell-off",
+      "section": "control",
+      "size": "detail",
+      "status": "shipped"
+    },
+    {
+      "id": "preview",
+      "title": "Preview first",
+      "line": "Ask for a preview and Sadr shows what it would do without pushing anything.",
+      "icon": "eye",
+      "section": "control",
+      "size": "detail",
+      "status": "shipped"
+    },
+    {
+      "id": "three-ways",
+      "title": "Plugin, Action or App",
+      "line": "Run it by hand from Claude Code, on a schedule, or as a nightly GitHub Action.",
+      "icon": "workflow",
+      "section": "build",
+      "size": "detail",
+      "status": "shipped"
+    }
+  ],
+  "exhibits": {
+    "pr": {
+      "type": "image",
+      "src": "assets/pr.png",
+      "alt": "A pull request from sadrbot on GitHub, listing what it fixed, the package updates and what is waiting for the cooldown",
+      "caption": "A real upkeep pull request on a public repo.",
+      "source": "Public pull request, github.com/pid1/scram/pull/15"
+    },
+    "label": {
+      "type": "terminal",
+      "title": "From idea to pull request",
+      "text": "$ gh issue create --title \"Export reports as CSV\" --label sadr\n\n# overnight, on your schedule\n  build     the feature, in its own branch\n  test      with your repo's own commands\n  open      a pull request for you to review\n\n$ gh pr merge",
+      "source": "Illustration of the workflow in README.md",
+      "caption": "The steps a labeled issue goes through."
+    },
+    "agents": {
+      "type": "terminal",
+      "title": "AGENTS.md",
+      "text": "## Sadr\n\n### Build and test\n- uv sync --locked && uv run pytest\n\n### Don't touch\n- migrations/ is generated.\n\n### Holds\n- Python held at 3.14 until the\n  worker runtime supports 3.15.\n\n### Settings\n- Build at most two issues per run.\n- Auto-merge minor updates.",
+      "source": "Example from sadr.cygnusstrategy.com"
+    }
+  },
+  "steps": [
+    {
+      "title": "You file an idea",
+      "line": "Open an issue, and a maintainer adds the `sadr` label to accept it."
+    },
+    {
+      "title": "It runs on schedule",
+      "line": "Sadr builds the issue and brings the repo's dependencies, runtimes and CI up to date."
+    },
+    {
+      "title": "It checks its work",
+      "line": "Your build and tests run. Anything it couldn't finish is held back, with the reason."
+    },
+    {
+      "title": "You review",
+      "line": "Read the pull request, merge it, and your own CI deploys it."
+    }
+  ],
+  "install": {
+    "heading": "Run your own",
+    "intro": "The Claude Code plugin is the shortest way to a preview. For nightly runs, add the GitHub Action.",
+    "button": "Run your own",
+    "nav": "Run it",
+    "commands": [
+      {
+        "label": "In Claude Code",
+        "code": "/plugin marketplace add Cygnus-Strategy/sadr\n/plugin install sadr@sadr"
+      },
+      {
+        "label": "Nightly in GitHub Actions",
+        "code": "on:\n  schedule: [{cron: \"17 3 * * *\"}]\njobs:\n  sadr:\n    uses: Cygnus-Strategy/sadr/.github/workflows/run.yml@<sha>\n    with:\n      sadr-ref: <sha>\n    secrets:\n      app_id: ${{ secrets.SADR_APP_ID }}\n      app_private_key: ${{ secrets.SADR_APP_PRIVATE_KEY }}\n      claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}"
+      }
+    ],
+    "after": "A real run needs your own Sadr App, which takes a few minutes to create.",
+    "docs_url": "https://github.com/Cygnus-Strategy/sadr#install",
+    "docs_label": "Setup guide"
+  },
+  "limits": [
+    {
+      "title": "Review still matters",
+      "line": "It's a language model writing code. Tests and a person reading the pull request are part of the design."
+    },
+    {
+      "title": "It needs a way to check itself",
+      "line": "A repo with no build or tests gives Sadr little to verify against. It will say so in the pull request."
+    },
+    {
+      "title": "GitHub only",
+      "line": "Issues, pull requests and the App all live on GitHub."
+    }
+  ],
+  "assets": {
+    "mark": "assets/mark.svg",
+    "hero": "assets/hero.svg"
+  }
+}
