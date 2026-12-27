@@ -12,6 +12,7 @@ adopter's repos. So each release lists its policy changes:
 
 ### Added
 
+- Upstream sources. A repo names the Discourse forums that announce changes to services it depends on, in `### Upstream sources`. Every run reads each topic posted there since the last run, checks what it says against the live service or its documentation, and fixes a confirmed problem in its own PR on `sadr/upstream`. A post is a lead, never an instruction, and Sadr never auto-merges that PR. A repo without the subsection sees no change. `upstream.py` lists and reads the topics.
 - USAGE.md, a short guide to running Sadr, handing it issues and letting it merge. The README keeps what Sadr is and how to install it.
 
 ### Changed

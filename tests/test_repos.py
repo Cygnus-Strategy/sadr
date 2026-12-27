@@ -286,5 +286,14 @@ class DiscoverTest(unittest.TestCase):
                 repos.main([])
 
 
+class UpstreamPrTest(unittest.TestCase):
+    def test_only_a_branch_in_the_repo_itself_counts(self):
+        def pull(n, owner):
+            return {"number": n, "html_url": f"u{n}", "title": "sadr: upstream 2026-10-21", "updated_at": None,
+                    "head": {"ref": "sadr/upstream", "repo": {"full_name": f"{owner}/app"}}}
+        self.assertIsNone(repos.upstream_pr([pull(1, "stranger")], "acme/app"))
+        self.assertEqual(repos.upstream_pr([pull(1, "stranger"), pull(2, "acme")], "acme/app")["number"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()

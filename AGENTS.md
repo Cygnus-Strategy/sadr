@@ -14,4 +14,4 @@
 
 ### Security notes
 - Semgrep rule `skills.code-injection.skill-ldap-injection.skill-ldap-injection` flags the `re.search` calls in `branch_names_issue` in `scripts/issues.py`. They match branch names with regular expressions. No LDAP query exists in the repo.
-- Semgrep rule `python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected` flags `urlopen` in `semgrep_api.py`, `pins.py`, `osv.py` and `lockage.py`. Each one opens a constant https base URL or refuses a URL whose scheme is not https.
+- Semgrep rule `python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected` flags `urlopen` in `semgrep_api.py`, `pins.py`, `osv.py`, `lockage.py` and `upstream.py`. Each one opens a constant https base URL or refuses a URL whose scheme is not https.

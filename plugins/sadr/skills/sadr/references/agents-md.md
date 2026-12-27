@@ -48,6 +48,7 @@ Every subsection is optional. A repo with no `## Sadr` section gets Sadr's defau
 | `### Deploys outside CI` | Builds that another service runs, with the tool versions they use and what they actually install. | Maintainers and Sadr |
 | `### Don't touch` | Paths and decisions that are off limits, such as a floating tag kept on purpose. | Maintainers only |
 | `### Holds` | Holds that people keep: a package left at a version, and maintainer tests, one entry each, in the format below. Never Sadr's own cooldown caps. | Maintainers. Sadr proposes entries only in the facts PR. |
+| `### Upstream sources` | Forums that announce changes to services the repo depends on, one line each: the address, then the services. references/upstream.md has the format and the rules. | Maintainers only |
 | `### Security notes` | Trust boundaries, and false-positive patterns with the reasoning behind them. | Maintainers and Sadr |
 | `### Settings` | How Sadr behaves in this repo, in sentences. | Maintainers only |
 
@@ -112,7 +113,7 @@ When Sadr has to discover a fact that the section would have told it, it writes 
 - as one unwrapped line for each fact, as references/writing.md says
 - replacing a stale line, not adding history below it
 - never outside the `## Sadr` section
-- never in `### Settings` or `### Don't touch`
+- never in `### Settings`, `### Don't touch` or `### Upstream sources`
 
 Write only facts that Sadr checked in this run, for example a command it ran green. Never write a guess. When a fact only a maintainer knows is missing, such as the board a sketch targets, ask for it under "Needs you" and write nothing.
 
@@ -122,7 +123,7 @@ The PR lists each fact under its `## AGENTS.md` section, so that a maintainer re
 
 Every run that learns a fact about a repo writes it in the facts PR: branch `sadr/facts`, title `sadr: AGENTS.md facts YYYY-MM-DD`, as references/pr-format.md says. Always write the facts. Never only list them in the run report. A run that learns nothing new opens no facts PR.
 
-The facts PR holds every AGENTS.md change of the run, including each `### Holds` entry that Sadr proposes, such as a maintainer test. No other Sadr PR changes AGENTS.md. The upkeep and issue workers return the facts they learn, and the facts worker runs after them and writes those facts with its own, as step 4 of SKILL.md says. The facts PR depends on no other PR for its merge, and no other PR depends on it.
+The facts PR holds every AGENTS.md change of the run, including each `### Holds` entry that Sadr proposes, such as a maintainer test. No other Sadr PR changes AGENTS.md. The upkeep, upstream and issue workers return the facts they learn, and the facts worker runs after them and writes those facts with its own, as step 4 of SKILL.md says. The facts PR depends on no other PR for its merge, and no other PR depends on it.
 
 ## Creating AGENTS.md
 
