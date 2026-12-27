@@ -12,13 +12,14 @@ Write every PR body with the rules in references/writing.md.
 |---|---|---|---|
 | Facts | `sadr/facts` | `sadr: AGENTS.md facts YYYY-MM-DD` | every AGENTS.md change of the run, including any `### Holds` entry that Sadr proposes |
 | Upkeep | `sadr/upkeep` | `sadr: upkeep YYYY-MM-DD` | dependency, runtime and pin upgrades, scanner fixes, and the cooldown caps and holds for them in the package manager config. Never AGENTS.md. |
+| Upstream | `sadr/upstream` | `sadr: upstream YYYY-MM-DD` | fixes for problems that a topic on an upstream forum led to, as references/upstream.md says |
 | Issue | `sadr/issue-<N>` | `sadr: #<N> <issue title>` | one issue |
 | Issue, one part | `sadr/issue-<N>-<part>` | `sadr: #<N> <issue title> (<part>)` | one part of a multi-part issue |
 
 - A run with nothing to do in a repo opens no PR and posts no comment. The run report lists the repo as "nothing to do".
 - Each kind is its own branch off the default branch. No PR depends on another, so a maintainer can merge them in any order.
 - Only the facts PR changes AGENTS.md. Its worker runs last in the run, so it carries the facts that the upkeep and issue workers of the same run learned.
-- A repo has at most one open facts PR and one open upkeep PR. A later run adds commits to it and rewrites its body. The date in the title is the date of the latest run.
+- A repo has at most one open facts PR, one open upkeep PR and one open upstream PR. A later run adds commits to it and rewrites its body. The date in the title is the date of the latest run.
 - A repo has at most one open issue PR for each issue, or for each part of a multi-part issue.
 - Never force-push a Sadr branch.
 
@@ -68,6 +69,7 @@ Write every section in every PR. When a section has nothing to report, write `- 
 
 ## Run
 - <minutes> minutes, US$<spend> (or "spend not reported")
+- upstream: <source> read through <UTC timestamp> (only in a repo with ### Upstream sources, one line for each source)
 
 ## Not done or not checked
 - <each check that could not run on the host, with what and why, and any risk the reviewer must know>
@@ -119,7 +121,7 @@ Do not wrap lines at a fixed width. Write each paragraph as one line, and each b
   - a commit's signature state. `commit.py` reports a commit that GitHub did not verify. That goes in the run report.
 
   A cooldown exception is one line: `Review the cooldown exception for certifi 2026.10.19 (GHSA-xxxx-xxxx-xxxx). Sadr lifts the cap after 2026-10-27T02:24Z.`
-- **Run** is written by the coordinator, not by a worker, from the time and spend that the coordinator measured. In GitHub Actions, the job's session is the coordinator. When the spend is unknown, write `spend not reported`. Never write a guessed number or `US$0`.
+- **Run** is written by the coordinator, not by a worker, from the time and spend that the coordinator measured. In GitHub Actions, the job's session is the coordinator. When the spend is unknown, write `spend not reported`. Never write a guessed number or `US$0`. The `upstream:` line is the `run_line` from `upstream.py`, with nothing added. `upstream.py` reads it back on the next run.
 - **Not done or not checked** names each check that Sadr could not run on the host, and says exactly what and why, for example `The iOS UI tests need macOS. The runner is Linux.` It also names a risk that the reviewer must know. It never holds:
   - a check that Sadr could have run. Build the development environment and run it, as "Verification" in references/policy.md says.
   - an expected float, such as an image tag that floats inside its digest pin or the `ubuntu-latest` runner label. List floats only when Settings ask for them.

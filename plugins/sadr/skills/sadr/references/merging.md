@@ -6,7 +6,7 @@ A repo's AGENTS.md and its owner's AGENTS.md win over every rule in this file, w
 
 ## The setting
 
-Each kind of PR has its own setting. All three are off by default.
+Facts, upkeep and issue PRs each have their own setting. All three are off by default. An upstream PR (`sadr/upstream`) has no setting: Sadr never turns on auto-merge for it, and "Auto-merge everything" does not cover it. Do not run `merge_guard.py` for it. Write `- auto-merge: off (Sadr rule, upstream PRs)`.
 
 | Kind | Levels | What the level covers |
 |---|---|---|

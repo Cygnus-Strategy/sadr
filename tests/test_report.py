@@ -93,7 +93,7 @@ class BuildTest(unittest.TestCase):
                            {"repo": "acme/old", "opted_out": True, "opt_out_line": "Sadr: off. Rewrite."}]}
         md = report.render_md(data, NOW, repos)
         self.assertIn("3 Sadr PRs in 2 runs. 1 open, 2 items need you. 2 repos in scope, 1 opted out.", md)
-        self.assertIn("| 2026-10-21 | 1 | 2 (0/1/1) | 1 | 1 | 1 | 2 | 4 → 0 | 3 | 1 | 1 | 124 | US$1206.20 |", md)
+        self.assertIn("| 2026-10-21 | 1 | 2 (0/1/1/0) | 1 | 1 | 1 | 2 | 4 → 0 | 3 | 1 | 1 | 124 | US$1206.20 |", md)
         self.assertIn("- acme/old: Sadr: off. Rewrite.", md)
         self.assertNotIn("Done: Turn on", md)
 
@@ -290,7 +290,7 @@ class PreviewKindsTest(unittest.TestCase):
         self.assertIn("### Upkeep", md)
         self.assertIn("### Issues", md)
         self.assertEqual(md.count("Semgrep Secrets"), 1)
-        self.assertIn("| 3 (1/1/1) |", md)
+        self.assertIn("| 3 (1/1/1/0) |", md)
 
     def test_main_reads_gaps_file_and_notes(self):
         with mock.patch("sys.stdout", io.StringIO()) as out:
@@ -329,6 +329,19 @@ class LegacyTest(unittest.TestCase):
         data = report.build([old], NOW, legacy=["factory/"])
         self.assertEqual((data["prs"][0]["kind"], data["prs"][0]["run"]), ("legacy", "2026-10-19"))
         self.assertIn("org:acme is:pr head:factory/ sort:created-asc", report.search_queries("org:acme", ["factory/"]))
+
+
+class UpstreamKindTest(unittest.TestCase):
+    def test_upstream_pr_is_its_own_kind_and_its_run_line_is_not_usage(self):
+        node = {"number": 7, "title": "sadr: upstream 2026-10-21", "url": "u7", "state": "OPEN", "isDraft": False,
+                "headRefName": "sadr/upstream", "createdAt": "2026-10-21T04:00:00Z", "updatedAt": "2026-10-21T04:00:00Z",
+                "mergedAt": None, "closedAt": None, "repository": {"nameWithOwner": "acme/app"},
+                "body": "## Run\n- spend not reported\n- upstream: https://30m.example.org read through 2026-10-21T04:10Z\n"}
+        data = report.build([node], NOW)
+        self.assertEqual((data["prs"][0]["kind"], data["prs"][0]["run"]), ("upstream", "2026-10-21"))
+        self.assertIsNone(data["prs"][0]["minutes"])
+        self.assertEqual(data["runs"][0]["prs_upstream"], 1)
+        self.assertIn("### Upstream", report.render_md(data, NOW))
 
 
 if __name__ == "__main__":

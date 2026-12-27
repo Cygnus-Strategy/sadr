@@ -18,7 +18,7 @@ script reports:
   owner_sadr_section.
 - whether the repo opted out ("Sadr: off" in the ## Sadr section)
 - the open Sadr PRs: the facts PR (branch sadr/facts), the upkeep PR
-  (branch sadr/upkeep) and the issue PRs (branches sadr/issue-<N> and
+  (branch sadr/upkeep), the upstream PR (branch sadr/upstream) and the issue PRs (branches sadr/issue-<N> and
   sadr/issue-<N>-<part>)
 - whether a run claimed the repo: a push to a sadr/ branch in the last hour
 - the open PRs of other automation: PRs that a bot opened, and PRs from
@@ -60,6 +60,7 @@ import _gh
 
 UPKEEP_BRANCH = "sadr/upkeep"
 FACTS_BRANCH = "sadr/facts"
+UPSTREAM_BRANCH = "sadr/upstream"
 FEATURE_BRANCH = re.compile(r"sadr/issue-(\d+)(?:-([\w.-]+))?")
 OTHER_BRANCHES = ("dependabot/", "renovate/")
 # Checked-in build files that can name a sibling repo.
@@ -250,6 +251,17 @@ def classify(pulls, repo, with_facts=False):
     if with_facts:
         return facts, upkeep, features
     return upkeep, features
+
+
+def upstream_pr(pulls, repo):
+    """The open upstream PR of REPO, from a branch in REPO itself, or None."""
+    for p in pulls:
+        head = p.get("head") or {}
+        if (head.get("ref") == UPSTREAM_BRANCH
+                and ((head.get("repo") or {}).get("full_name") or "").lower() == repo.lower()):
+            return {"number": p["number"], "url": p["html_url"], "branch": UPSTREAM_BRANCH,
+                    "title": p.get("title", ""), "updated_at": p.get("updated_at")}
+    return None
 
 
 def is_bot(user):
@@ -451,6 +463,7 @@ def inspect(info, at, owners=(), other_prefixes=(), owner_info=None):
     reason = opt_out(agents) if agents else None
     pulls = _gh.api(f"repos/{repo}/pulls?state=open&per_page=100", paginate=True) or []
     facts, upkeep, features = classify(pulls, repo, with_facts=True)
+    upstream = upstream_pr(pulls, repo)
     claims = recent_claims(repo, at)
     found, unreachable = related(agents, repo, owners) if agents else ([], [])
     try:
@@ -468,9 +481,10 @@ def inspect(info, at, owners=(), other_prefixes=(), owner_info=None):
         **(owner_info or owner_agents(repo.split("/")[0])),
         "opted_out": reason is not None,
         "opt_out_line": reason,
-        "open_sadr_prs": [p for p in (facts, upkeep) if p] + features,
+        "open_sadr_prs": [p for p in (facts, upkeep, upstream) if p] + features,
         "facts_pr": facts,
         "upkeep_pr": upkeep,
+        "upstream_pr": upstream,
         "issue_prs": features,
         "feature_prs": features,
         "recently_claimed": bool(claims),
@@ -490,7 +504,7 @@ def error_row(info, err, owner_info=None):
     return {"repo": info["nameWithOwner"], "default_branch": (info.get("defaultBranchRef") or {}).get("name"),
             "default_head_sha": None, "pushed_at": info.get("pushedAt"), "has_agents_md": None,
             "has_sadr_section": None, "sadr_section": None, **owner, "opted_out": None, "opt_out_line": None, "open_sadr_prs": [],
-            "facts_pr": None, "upkeep_pr": None, "issue_prs": [], "feature_prs": [], "recently_claimed": None,
+            "facts_pr": None, "upkeep_pr": None, "upstream_pr": None, "issue_prs": [], "feature_prs": [], "recently_claimed": None,
             "claims": [], "other_automation_prs": [], "related_repos": [], "related_repos_unreachable": [],
             "inferred_related_repos": [], "inferred_related_repos_unreachable": [], "error": str(err)}
 

@@ -14,7 +14,7 @@ required_checks is null, cannot_verify gives the reason, and eligible is
 false. Branch protection and rulesets answer HTTP 403 on a private repo
 of a free plan. They answer HTTP 404 when the token cannot read them.
 
-A run opens three kinds of PR, and each has its own setting, off by
+Three kinds of PR have a setting for auto-merge, each off by
 default: facts (on or off), upkeep (off, patch, minor or all) and issue
 (on or off). --kind names the PR's kind. The setting comes from
 --setting, or else from --settings-text, given exactly twice and in this

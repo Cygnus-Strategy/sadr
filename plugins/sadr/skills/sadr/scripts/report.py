@@ -3,11 +3,12 @@
 
 Sadr keeps no state of its own. A Sadr PR comes from a branch that starts
 with sadr/ and has a title that starts with "sadr:". Its body uses the
-fixed sections in references/pr-format.md. A run opens up to three kinds
+fixed sections in references/pr-format.md. A run opens up to four kinds
 of PR, each on its own branch off the default branch:
 
   facts    sadr/facts, "sadr: AGENTS.md facts YYYY-MM-DD"
   upkeep   sadr/upkeep, "sadr: upkeep YYYY-MM-DD"
+  upstream sadr/upstream, "sadr: upstream YYYY-MM-DD"
   issue    sadr/issue-<N> or sadr/issue-<N>-<part>, "sadr: #N ..."
 
 This script finds those PRs, reads the sections, and builds these datasets:
@@ -20,7 +21,7 @@ This script finds those PRs, reads the sections, and builds these datasets:
   findings  one row per PR, with the counts from "Security findings"
   account   account-wide gaps, such as "turn on Semgrep Secrets", once each
 
-The date of a facts or upkeep PR's run comes from its title. An issue PR
+The date of a facts, upkeep or upstream PR's run comes from its title. An issue PR
 belongs to the run on the date it merged, or else the date it was last
 updated.
 
@@ -35,7 +36,7 @@ count. The script retries the search, and exits 2 if it is still short.
 
 A preview run opens no PRs. It writes each PR body to a local file
 instead: PREVIEW_DIR/OWNER__NAME/<branch name after sadr/>.md, that is
-facts.md, upkeep.md or issue-<N>[-<part>].md, with the PR title on the
+facts.md, upkeep.md, upstream.md or issue-<N>[-<part>].md, with the PR title on the
 first line. comment-issue-<N>.md is a comment that Sadr would post, and
 no-pr.md is a note on why the repo got no PR. --bodies DIR reads these
 files as PRs in state PREVIEW. A PR file without a "sadr:" title line is
@@ -96,7 +97,9 @@ query($q: String!, $after: String) {
 SECTION_ALIASES = {"semgrep": "security findings"}
 UPKEEP_TITLE = re.compile(r"sadr:\s*upkeep\s+(\d{4}-\d{2}-\d{2})", re.I)
 FACTS_TITLE = re.compile(r"sadr:\s*AGENTS\.md\s+facts\s+(\d{4}-\d{2}-\d{2})", re.I)
+UPSTREAM_TITLE = re.compile(r"sadr:\s*upstream\s+(\d{4}-\d{2}-\d{2})", re.I)
 FACTS_BRANCH = "sadr/facts"
+UPSTREAM_BRANCH = "sadr/upstream"
 UPKEEP_BRANCH = "sadr/upkeep"
 ISSUE_BRANCH = re.compile(r"sadr/issue-(\d+)(?:-[\w.-]+)?$")
 DATED_BRANCH = re.compile(r"sadr/(\d{4}-\d{2}-\d{2})")
@@ -109,7 +112,7 @@ GAPS_FILE = "account-gaps.md"
 # A PR body has at least one of these pr-format headings.
 PR_HEADING = re.compile(r"^## (What this PR does|Needs you|Changes|Security findings|Run)\s*$", re.M | re.I)
 ACCOUNT_PREFIX = re.compile(r"account[- ]wide:\s*", re.I)
-KINDS = ("facts", "upkeep", "issue")
+KINDS = ("facts", "upkeep", "issue", "upstream")
 BRANCH_DATE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 OPEN_STATES = ("OPEN", "PREVIEW")
 NONE_LINE = re.compile(r"none\.?", re.I)
@@ -233,7 +236,8 @@ def read_bodies(folder, scope=None):
                              "problem": "no PR title on line 1 (it must start with \"sadr:\")"})
             body = text
             day = when[:10]
-            title = {"facts": f"sadr: AGENTS.md facts {day}", "upkeep": f"sadr: upkeep {day}"}.get(
+            title = {"facts": f"sadr: AGENTS.md facts {day}", "upkeep": f"sadr: upkeep {day}",
+                     "upstream": f"sadr: upstream {day}"}.get(
                 stem, f"sadr: #{fm.group(1)}" if fm else f"sadr: {stem}")
         tm = ISSUE_TITLE.match(title)
         if fm or tm:
@@ -243,10 +247,12 @@ def read_bodies(folder, scope=None):
             branch = FACTS_BRANCH
         elif stem == "upkeep" or UPKEEP_TITLE.match(title):
             branch = UPKEEP_BRANCH
+        elif stem == "upstream" or UPSTREAM_TITLE.match(title):
+            branch = UPSTREAM_BRANCH
         else:
             branch = "sadr/" + stem
             problems.append({"repo": repo, "file": rel,
-                             "problem": "the file name is not facts.md, upkeep.md or issue-<N>.md"})
+                             "problem": "the file name is not facts.md, upkeep.md, upstream.md or issue-<N>.md"})
         nodes.append({"number": None, "title": title, "body": body, "url": rel,
                       "state": "PREVIEW",
                       "isDraft": False, "createdAt": when, "updatedAt": when, "mergedAt": None, "closedAt": None,
@@ -362,7 +368,8 @@ def count_of(rest):
 
 def run_usage(lines):
     """(minutes, US dollars, billing) from the "Run" section."""
-    text = " ".join(lines).lower()
+    # The upstream line holds an address and a time, not usage.
+    text = " ".join(x for x in lines if not x.lower().startswith("upstream:")).lower()
     minutes = None
     h = re.search(r"(\d+(?:\.\d+)?)\s*(?:h|hours?)\b", text)
     m = re.search(r"(\d+(?:\.\d+)?)\s*(?:m|min|minutes?)\b", text)
@@ -397,6 +404,10 @@ def pr_row(node, at, legacy=()):
     elif branch == UPKEEP_BRANCH:
         kind = "upkeep"
         m = UPKEEP_TITLE.match(node["title"])
+        run = m.group(1) if m else None
+    elif branch == UPSTREAM_BRANCH:
+        kind = "upstream"
+        m = UPSTREAM_TITLE.match(node["title"])
         run = m.group(1) if m else None
     elif ISSUE_BRANCH.match(branch):
         kind, issue = "issue", int(ISSUE_BRANCH.match(branch).group(1))
@@ -471,7 +482,7 @@ def runs_from(prs, items, findings):
             "run": p["run"], "repos": set(), "prs": 0, "prs_open": 0, "prs_merged": 0, "prs_failing": 0,
             "needs_you_open": 0, "findings_before": None, "findings_after": None,
             "fixed": 0, "false_positive": 0, "accepted_risk": 0, "minutes": None, "spend_usd": None,
-            "spend_unknown_prs": 0, "prs_preview": 0, "prs_facts": 0, "prs_upkeep": 0, "prs_issue": 0})
+            "spend_unknown_prs": 0, "prs_preview": 0, "prs_facts": 0, "prs_upkeep": 0, "prs_issue": 0, "prs_upstream": 0})
         r["repos"].add(p["repo"])
         r["prs"] += 1
         if p.get("kind") in KINDS:
@@ -518,7 +529,7 @@ def render_md(data, at, repos=None):
     def num(v):
         return "-" if v is None else str(v)
 
-    out += ["## Runs", "", "| Run | Repos | PRs (facts/upkeep/issue) | Open | Merged | Failing | Needs you | Untriaged | Fixed | "
+    out += ["## Runs", "", "| Run | Repos | PRs (facts/upkeep/issue/upstream) | Open | Merged | Failing | Needs you | Untriaged | Fixed | "
             "False positive | Accepted risk | Minutes | Spend |",
             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in runs:
@@ -532,7 +543,7 @@ def render_md(data, at, repos=None):
                    f"{r['false_positive']} | {r['accepted_risk']} | {num(r['minutes'])} | {spend} |")
     out += ["", "## Open PRs", ""]
     if open_prs:
-        groups = [("Facts", ("facts",)), ("Upkeep", ("upkeep",)), ("Issues", ("issue",)),
+        groups = [("Facts", ("facts",)), ("Upkeep", ("upkeep",)), ("Upstream", ("upstream",)), ("Issues", ("issue",)),
                   ("Other", tuple({p["kind"] for p in open_prs} - set(KINDS)))]
         for heading, kinds in groups:
             group = [p for p in open_prs if p["kind"] in kinds]

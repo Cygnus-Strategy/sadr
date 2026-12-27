@@ -60,10 +60,11 @@ For each accepted issue, Sadr does one of three things: it builds it in a PR tha
 
 ## What comes back
 
-Each run leaves at most three kinds of pull request in a repo, each on its own branch:
+Each run leaves at most four kinds of pull request in a repo, each on its own branch:
 
 - **Facts** (`sadr/facts`): what Sadr learned about the repo, written into its AGENTS.md.
 - **Upkeep** (`sadr/upkeep`): dependency, runtime and CI upgrades, pins, and fixes for security findings.
+- **Upstream** (`sadr/upstream`): fixes for changes that a service announced on a forum you named under `### Upstream sources`. Sadr never merges this one itself.
 - **Issue** (`sadr/issue-<N>`): one per issue it built.
 
 A repo that already meets the standard gets no PR and no comment. Every PR has the same sections in the same order. Read `## Needs you` first: it holds only what a maintainer must do in that repo now. The run report lists anything that affects the whole account once, such as a scanner product that is turned off.
@@ -80,6 +81,8 @@ Sadr merges nothing by default. Turn on auto-merge for each kind of PR with a se
 | "Auto-merge upkeep PRs with minor updates." | off | minor | off |
 | "Auto-merge everything." | on | all | on |
 | "Don't auto-merge." | off | off | off |
+
+An upstream PR always waits for a person.
 
 Sadr turns auto-merge on only when the repo allows it and the default branch requires at least one status check, through a ruleset or branch protection. So nothing merges untested. A PR that skips the cooldown to fix a security advisory always waits for a person.
 
