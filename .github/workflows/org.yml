@@ -101,7 +101,7 @@ jobs:
       # Owner-wide and read-only: it covers every repo the App is installed on,
       # OWNER/.github included, so repos.py fills owner_sadr_section from it.
       - id: app
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.app_id }}
           private-key: ${{ secrets.app_private_key }}
@@ -177,7 +177,7 @@ jobs:
       # Owner-wide and read-only, only to check that OWNER/.github exists.
       # It never reaches the Sadr session.
       - id: discovery-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.app_id }}
           private-key: ${{ secrets.app_private_key }}
@@ -269,7 +269,7 @@ jobs:
       contents: read
     steps:
       - id: app
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.app_id }}
           private-key: ${{ secrets.app_private_key }}
